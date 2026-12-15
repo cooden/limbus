@@ -6,6 +6,10 @@
 <title>边狱公司 · LIMBUS DATA</title>
 <meta name="description" content="边狱公司（Limbus Company）罪人、人格与 E.G.O 数据查询站">
 <meta name="theme-color" content="#08080a">
+<meta property="og:type" content="website">
+<meta property="og:title" content="边狱公司 · LIMBUS DATA">
+<meta property="og:description" content="边狱公司（Limbus Company）罪人、人格与 E.G.O 数据查询站">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2308080a'/%3E%3Crect x='11' y='11' width='10' height='10' fill='%23c8a45c' transform='rotate(45 16 16)'/%3E%3C/svg%3E">
 <style>
   :root{
     --bg:#08080a;
@@ -291,6 +295,93 @@
   }
   .toast.show{opacity:1;transform:translate(-50%,0)}
 
+  /* ---------- 罪孽图例 ---------- */
+  .legend{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:26px}
+  .legend-label{font-family:var(--mono);font-size:10px;letter-spacing:.24em;color:var(--dim-2);margin-right:2px}
+  .legend button{
+    display:flex;align-items:center;gap:6px;padding:4px 10px;font-size:12px;
+    color:var(--dim);border:1px solid var(--line);transition:.16s;
+  }
+  .legend button:hover{color:var(--text);border-color:var(--dim-2)}
+  .legend button.on{color:var(--text);border-color:currentColor;background:rgba(255,255,255,.05)}
+  .legend i{display:block;width:7px;height:7px;transform:rotate(45deg)}
+
+  /* ---------- 排序 ---------- */
+  .sort{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--dim-2)}
+  .sort select{
+    background:var(--panel);border:1px solid var(--line);color:var(--text);
+    font-family:inherit;font-size:12px;padding:7px 8px;outline:none;cursor:pointer;
+  }
+  .sort select:focus{border-color:rgba(200,164,92,.5)}
+
+  /* ---------- 收藏 ---------- */
+  .card-top{align-items:center}
+  .card-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+  .fav-btn{width:20px;height:20px;display:grid;place-items:center;color:var(--dim-2);transition:.16s}
+  .fav-btn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6}
+  .fav-btn:hover{color:var(--gold);transform:scale(1.12)}
+  .fav-btn.on{color:var(--gold)}
+  .fav-btn.on svg{fill:currentColor}
+
+  /* ---------- 详情抽屉 ---------- */
+  .drawer-mask{
+    position:fixed;inset:0;z-index:150;background:rgba(4,4,6,.62);
+    opacity:0;pointer-events:none;transition:opacity .25s;
+    backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
+  }
+  .drawer-mask.open{opacity:1;pointer-events:auto}
+  .drawer{
+    position:fixed;top:0;right:0;bottom:0;z-index:160;width:min(450px,100%);
+    padding:32px 26px 48px;overflow-y:auto;
+    background:linear-gradient(180deg,#12121a,#0a0a0f);
+    border-left:1px solid var(--line);
+    transform:translateX(101%);transition:transform .32s cubic-bezier(.2,.9,.3,1);
+    box-shadow:-30px 0 80px -40px #000;
+  }
+  .drawer.open{transform:none}
+  .drawer-close{
+    position:absolute;right:14px;top:11px;width:28px;height:28px;
+    display:grid;place-items:center;font-size:21px;line-height:1;color:var(--dim-2);
+  }
+  .drawer-close:hover{color:var(--text)}
+  .dr-kicker{font-family:var(--mono);font-size:10px;letter-spacing:.30em;color:var(--gold-lo);margin-bottom:10px}
+  .dr-title{font-size:23px;font-weight:800;line-height:1.3;letter-spacing:.02em}
+  .dr-sub{font-size:12px;letter-spacing:.10em;color:var(--dim-2);font-family:var(--mono);margin-top:6px}
+  .dr-rows{margin:22px 0 4px;border-top:1px solid var(--line-soft)}
+  .dr-rows div{
+    display:flex;justify-content:space-between;gap:14px;
+    padding:9px 0;border-bottom:1px dashed var(--line-soft);font-size:13px;
+  }
+  .dr-rows span{color:var(--dim-2);letter-spacing:.08em}
+  .dr-rows b{font-weight:500;color:var(--text)}
+  .dr-desc{margin-top:18px;font-size:13px;line-height:1.85;color:var(--dim)}
+  .dr-sec{
+    margin:26px 0 10px;font-size:11px;letter-spacing:.22em;color:var(--gold);
+    font-weight:600;display:flex;align-items:center;gap:10px;
+  }
+  .dr-sec::after{content:"";flex:1;height:1px;background:var(--line-soft)}
+  .dr-list{list-style:none}
+  .dr-list li{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:9px 10px;font-size:13px;border:1px solid var(--line-soft);
+    margin-bottom:6px;cursor:pointer;transition:.16s;
+  }
+  .dr-list li:hover{border-color:rgba(200,164,92,.4);background:rgba(200,164,92,.06)}
+  .dr-list li em{font-style:normal;font-family:var(--mono);font-size:11px;color:var(--dim-2)}
+  .dr-list li span{display:flex;align-items:center;gap:8px}
+  .dr-list li i{display:block;width:6px;height:6px;transform:rotate(45deg)}
+  .dr-empty{font-size:12px;color:var(--dim-2);letter-spacing:.1em;padding:6px 0}
+
+  /* ---------- 回到顶部 ---------- */
+  .back-top{
+    position:fixed;right:24px;bottom:26px;z-index:120;
+    width:38px;height:38px;display:grid;place-items:center;
+    background:rgba(18,18,26,.9);border:1px solid var(--line);color:var(--dim);
+    opacity:0;pointer-events:none;transform:translateY(8px);transition:.25s;
+  }
+  .back-top.show{opacity:1;pointer-events:auto;transform:none}
+  .back-top:hover{color:var(--gold);border-color:rgba(200,164,92,.5)}
+
   @media (max-width:720px){
     .topbar{padding:0 16px;gap:12px}
     .brand-txt span{display:none}
@@ -315,6 +406,7 @@
     <button data-tab="sinners" class="active">罪人</button>
     <button data-tab="identities">人格</button>
     <button data-tab="egos">E.G.O</button>
+    <button data-tab="favorites">收藏</button>
     <button data-tab="about">关于</button>
   </nav>
   <div class="top-right">
@@ -336,6 +428,7 @@
     <h1>边狱公司 数据库<small>LIMBUS COMPANY — DATA ARCHIVE</small></h1>
     <p class="lead">收录罪人档案、人格卡面与 E.G.O 信息，支持关键词检索与稀有度筛选。登录后可保存个人偏好（本地存储）。</p>
     <div class="stats" id="stats"></div>
+    <div class="legend" id="legend"></div>
   </section>
 
   <div class="toolbar" id="toolbar">
@@ -344,6 +437,14 @@
       <input id="searchInput" type="search" placeholder="搜索罪人 / 人格 / E.G.O">
     </label>
     <div class="chips" id="chips"></div>
+    <div class="sort" id="sortWrap">
+      <span>排序</span>
+      <select id="sortSel">
+        <option value="rarity">稀有度优先</option>
+        <option value="sinner">按罪人分组</option>
+        <option value="name">按名称</option>
+      </select>
+    </div>
     <div class="count" id="count"></div>
   </div>
 
@@ -388,6 +489,16 @@
 </div>
 
 <div class="toast" id="toast"></div>
+
+<div class="drawer-mask" id="drawerMask"></div>
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <button class="drawer-close" id="drawerClose" aria-label="关闭">×</button>
+  <div id="drawerBody"></div>
+</aside>
+
+<button class="back-top" id="backTop" aria-label="回到顶部">
+  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>
+</button>
 
 <script>
 /* =========================================================
@@ -488,7 +599,8 @@ const DATA = {
    状态与工具
    ========================================================= */
 const RAR = {3:"000",2:"00",1:"0"};
-let state = { tab:"sinners", q:"", chip:"全部" };
+let state = { tab:"sinners", q:"", chip:"全部", sort:"rarity" };
+let favs = new Set();
 const $ = (s, el=document) => el.querySelector(s);
 const $$ = (s, el=document) => [...el.querySelectorAll(s)];
 const sinColor = s => SINS[s] || "#555";
@@ -547,15 +659,24 @@ function renderChips(){
   ).join("");
 }
 
-function matchQ(text){
-  return !state.q || text.toLowerCase().includes(state.q.toLowerCase());
+function renderLegend(){
+  $("#legend").innerHTML = `<span class="legend-label">SIN · 罪孽</span>` +
+    Object.entries(SINS).map(([k, c]) => {
+      const on = state.chip === k;
+      return `<button data-sin="${k}" class="${on ? "on" : ""}" style="${on ? "color:" + c : ""}"><i style="background:${c}"></i>${k}</button>`;
+    }).join("");
 }
 
-function cardHTML({ title, sub, rarity, sin, tags, desc }){
-  return `<article class="card" style="--accent:${sinColor(sin)}">
+function cardHTML({ key, title, sub, rarity, sin, tags, desc }){
+  return `<article class="card" data-key="${key}" style="--accent:${sinColor(sin)}">
     <div class="card-top">
       <div class="card-name">${title}</div>
-      ${rarity ? `<div class="rar r${rarity}">${RAR[rarity]}</div>` : ""}
+      <div class="card-actions">
+        ${rarity ? `<div class="rar r${rarity}">${RAR[rarity]}</div>` : ""}
+        <button class="fav-btn${favs.has(key) ? " on" : ""}" data-fav="${key}" aria-label="收藏">
+          <svg viewBox="0 0 24 24"><path d="M12 3.6l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.8l5.9-.9z"/></svg>
+        </button>
+      </div>
     </div>
     <div class="card-sub">${sub}</div>
     <div class="card-meta">
@@ -566,43 +687,185 @@ function cardHTML({ title, sub, rarity, sin, tags, desc }){
   </article>`;
 }
 
+/* 按分类生成条目（含卡片 HTML 与筛选所需字段） */
+function makeEntries(tab){
+  const out = [];
+  if (tab === "sinners"){
+    DATA.sinners.forEach((d, i) => {
+      const key = `sinner:${d.name}`;
+      out.push({
+        key, type:"sinner", item:d, title:d.name, rank:3.6, order:i,
+        sortName:d.name, sin:d.sin, chips:[d.sin],
+        hay:d.name + d.en + d.role + d.weapon + d.desc,
+        html: cardHTML({
+          key,
+          title:`${d.name} <span style="opacity:.45;font-weight:400;font-size:12px">${d.en}</span>`,
+          sub:`SINNER / ${d.role}`, sin:d.sin, tags:[d.weapon, d.role], desc:d.desc
+        })
+      });
+    });
+  } else if (tab === "identities"){
+    DATA.identities.forEach((d, i) => {
+      const key = `identity:${d.name}:${d.sinner}`;
+      out.push({
+        key, type:"identity", item:d, title:d.name, rank:d.rarity, order:i,
+        sortName:d.sinner, sin:d.sin, chips:[RAR[d.rarity], d.sin],
+        hay:d.name + d.sinner + d.role + d.dmg + d.sin,
+        html: cardHTML({
+          key, title:d.name, sub:`IDENTITY / ${d.sinner}`, rarity:d.rarity,
+          sin:d.sin, tags:[d.role, d.dmg]
+        })
+      });
+    });
+  } else if (tab === "egos"){
+    DATA.egos.forEach((d, i) => {
+      const key = `ego:${d.name}:${d.sinner}`;
+      out.push({
+        key, type:"ego", item:d, title:d.name, rank:2.5, order:i,
+        sortName:d.sinner, sin:d.sin, chips:[d.rank, d.sin],
+        hay:d.name + d.sinner + d.rank + d.desc,
+        html: cardHTML({
+          key, title:d.name, sub:`E.G.O / ${d.rank} / ${d.sinner}`,
+          sin:d.sin, tags:[`消耗 ${d.cost}`], desc:d.desc
+        })
+      });
+    });
+  }
+  return out;
+}
+
+const SINNER_ORDER = DATA.sinners.map(s => s.name);
+const ALL_TYPES = ["sinners", "identities", "egos"];
+const INDEX = new Map(
+  ALL_TYPES.reduce((acc, t) => acc.concat(makeEntries(t)), []).map(e => [e.key, e])
+);
+
+function passFilter(e){
+  if (state.chip !== "全部" && e.chips.indexOf(state.chip) === -1) return false;
+  return !state.q || e.hay.toLowerCase().includes(state.q.toLowerCase());
+}
+
+function sortEntries(list){
+  const by = state.sort;
+  return list.sort((a, b) => {
+    if (by === "rarity") return (b.rank - a.rank) || (a.order - b.order);
+    if (by === "sinner") return (SINNER_ORDER.indexOf(a.sortName) - SINNER_ORDER.indexOf(b.sortName)) || (b.rank - a.rank) || (a.order - b.order);
+    return a.title.localeCompare(b.title, "zh-Hans-CN");
+  });
+}
+
 function render(){
   renderChips();
+  renderLegend();
   const grid = $("#grid");
-  let list = [];
 
-  if (state.tab === "sinners"){
-    list = DATA.sinners.filter(d =>
-      (state.chip === "全部" || d.sin === state.chip) &&
-      matchQ(d.name + d.en + d.role + d.desc)
-    ).map(d => cardHTML({
-      title: `${d.name} <span style="opacity:.45;font-weight:400;font-size:12px">${d.en}</span>`,
-      sub: `SINNER / ${d.role}`,
-      sin: d.sin, tags: [d.weapon, d.role], desc: d.desc
-    }));
+  let entries = state.tab === "favorites"
+    ? ALL_TYPES.reduce((acc, t) => acc.concat(makeEntries(t)), []).filter(e => favs.has(e.key))
+    : makeEntries(state.tab);
 
-  } else if (state.tab === "identities"){
-    list = DATA.identities.filter(d =>
-      (state.chip === "全部" || RAR[d.rarity] === state.chip || d.sin === state.chip) &&
-      matchQ(d.name + d.sinner + d.role + d.dmg)
-    ).map(d => cardHTML({
-      title: d.name, sub: `IDENTITY / ${d.sinner}`, rarity: d.rarity,
-      sin: d.sin, tags: [d.role, d.dmg]
-    }));
+  const list = sortEntries(entries.filter(passFilter));
 
-  } else if (state.tab === "egos"){
-    list = DATA.egos.filter(d =>
-      (state.chip === "全部" || d.rank === state.chip || d.sin === state.chip) &&
-      matchQ(d.name + d.sinner + d.rank + d.desc)
-    ).map(d => cardHTML({
-      title: d.name, sub: `E.G.O / ${d.rank} / ${d.sinner}`,
-      sin: d.sin, tags: [`消耗 ${d.cost}`], desc: d.desc
-    }));
+  grid.innerHTML = list.length
+    ? list.map(e => e.html).join("")
+    : `<div class="empty">${state.tab === "favorites"
+        ? "还没有收藏 · 点击卡片右上角星标即可收藏"
+        : "没有匹配的结果 · NO DATA"}</div>`;
+
+  $("#count").textContent = `共 ${list.length} 条 / TOTAL ${list.length}`;
+}
+
+/* =========================================================
+   收藏 / 详情抽屉
+   ========================================================= */
+const FAV_KEY = "limbus.fav";
+
+function loadFavs(){
+  try { favs = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || "[]")); }
+  catch(e){ favs = new Set(); }
+}
+function saveFavs(){
+  localStorage.setItem(FAV_KEY, JSON.stringify([...favs]));
+}
+
+function toggleFav(key){
+  if (!getSession()){ toast("请先登录后再收藏"); openModal(); return; }
+  if (favs.has(key)){ favs.delete(key); toast("已取消收藏"); }
+  else { favs.add(key); toast("已加入收藏"); }
+  saveFavs();
+  render();
+}
+
+function rowsHTML(arr){
+  return `<div class="dr-rows">${arr
+    .filter(a => a[1] !== undefined && a[1] !== "")
+    .map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join("")}</div>`;
+}
+
+function listHTML(title, items){
+  if (!items.length) return `<h3 class="dr-sec">${title}</h3><p class="dr-empty">暂无关联条目</p>`;
+  return `<h3 class="dr-sec">${title}（${items.length}）</h3><ul class="dr-list">${items.map(i =>
+    `<li data-jump="${i.key}"><span><i style="background:${sinColor(i.sin)}"></i>${i.label}</span><em>${i.meta || ""}</em></li>`
+  ).join("")}</ul>`;
+}
+
+function openDrawer(key){
+  const e = INDEX.get(key);
+  if (!e) return;
+  const d = e.item;
+  let html = "";
+
+  if (e.type === "sinner"){
+    html = `<div class="dr-kicker">SINNER · 罪人</div>
+      <h2 class="dr-title">${d.name}</h2>
+      <div class="dr-sub">${d.en}</div>
+      ${rowsHTML([["罪孽属性", d.sin], ["定位", d.role], ["武器", d.weapon]])}
+      <p class="dr-desc">${d.desc}</p>
+      ${listHTML("同罪人 · 人格", DATA.identities.filter(x => x.sinner === d.name).map(x => ({
+        key:`identity:${x.name}:${x.sinner}`, label:x.name, meta:RAR[x.rarity], sin:x.sin
+      })))}
+      ${listHTML("同罪人 · E.G.O", DATA.egos.filter(x => x.sinner === d.name).map(x => ({
+        key:`ego:${x.name}:${x.sinner}`, label:x.name, meta:x.rank, sin:x.sin
+      })))}`;
   }
 
-  grid.innerHTML = list.length ? list.join("") :
-    `<div class="empty">没有匹配的结果 · NO DATA</div>`;
-  $("#count").textContent = `共 ${list.length} 条 / TOTAL ${list.length}`;
+  if (e.type === "identity"){
+    html = `<div class="dr-kicker">IDENTITY · 人格</div>
+      <h2 class="dr-title">${d.name}</h2>
+      <div class="dr-sub">IDENTITY / ${RAR[d.rarity]}</div>
+      ${rowsHTML([["所属罪人", d.sinner], ["稀有度", RAR[d.rarity]], ["罪孽属性", d.sin], ["定位", d.role], ["伤害类型", d.dmg]])}
+      <p class="dr-desc">以「${d.sin}」为主要罪孽属性的人格，定位为${d.role}，主要造成${d.dmg}伤害。具体技能数值请以游戏内为准。</p>
+      ${listHTML("同罪人 · 其他人格", DATA.identities.filter(x => x.sinner === d.sinner && x.name !== d.name).map(x => ({
+        key:`identity:${x.name}:${x.sinner}`, label:x.name, meta:RAR[x.rarity], sin:x.sin
+      })))}
+      ${listHTML("同罪孽属性 · 人格", DATA.identities.filter(x => x.sin === d.sin && !(x.name === d.name && x.sinner === d.sinner)).map(x => ({
+        key:`identity:${x.name}:${x.sinner}`, label:`${x.sinner} · ${x.name}`, meta:RAR[x.rarity], sin:x.sin
+      })))}`;
+  }
+
+  if (e.type === "ego"){
+    html = `<div class="dr-kicker">E.G.O</div>
+      <h2 class="dr-title">${d.name}</h2>
+      <div class="dr-sub">E.G.O / ${d.rank}</div>
+      ${rowsHTML([["所属罪人", d.sinner], ["E.G.O 等级", d.rank], ["罪孽属性", d.sin], ["精神消耗", d.cost]])}
+      <p class="dr-desc">${d.desc}</p>
+      ${listHTML("同罪人 · 人格", DATA.identities.filter(x => x.sinner === d.sinner).map(x => ({
+        key:`identity:${x.name}:${x.sinner}`, label:x.name, meta:RAR[x.rarity], sin:x.sin
+      })))}`;
+  }
+
+  $("#drawerBody").innerHTML = html;
+  $("#drawer").classList.add("open");
+  $("#drawer").setAttribute("aria-hidden", "false");
+  $("#drawerMask").classList.add("open");
+  document.body.style.overflow = "hidden";
+  $("#drawer").scrollTop = 0;
+}
+
+function closeDrawer(){
+  $("#drawer").classList.remove("open");
+  $("#drawer").setAttribute("aria-hidden", "true");
+  $("#drawerMask").classList.remove("open");
+  if (!$("#loginModal").classList.contains("open")) document.body.style.overflow = "";
 }
 
 /* =========================================================
@@ -621,8 +884,9 @@ const ABOUT = `
     </div>
     <div class="about-box">
       <h3>站内功能</h3>
-      <p>罪人档案、人格卡面、E.G.O 图鉴，支持关键词搜索与稀有度／罪孽属性筛选。</p>
-      <p>登录状态保存在浏览器本地（<code>localStorage</code>），不上传任何个人信息。</p>
+      <p>罪人档案、人格卡面、E.G.O 图鉴；点击任意卡片查看详情与关联条目。</p>
+      <p>支持关键词搜索（按 <code>/</code> 快速聚焦）、稀有度／罪孽属性筛选与三种排序方式。</p>
+      <p>登录后可点击卡片右上角星标收藏，收藏列表与登录状态均保存在本地，不上传任何个人信息。</p>
     </div>
     <div class="about-box">
       <h3>接入说明</h3>
@@ -786,7 +1050,11 @@ function bind(){
     if (e.target.id === "loginModal") closeModal();
   });
   document.addEventListener("keydown", e => {
-    if (e.key === "Escape") closeModal();
+    if (e.key === "Escape"){ closeDrawer(); closeModal(); }
+    if (e.key === "/" && document.activeElement !== $("#searchInput")){
+      e.preventDefault();
+      $("#searchInput").focus();
+    }
   });
 
   $("#scanBtn").addEventListener("click", () => {
@@ -816,12 +1084,50 @@ function bind(){
     setSession(null);
     toast("已退出登录");
   });
+
+  /* 罪孽图例 */
+  $("#legend").addEventListener("click", e => {
+    const b = e.target.closest("[data-sin]");
+    if (!b) return;
+    state.chip = state.chip === b.dataset.sin ? "全部" : b.dataset.sin;
+    render();
+  });
+
+  /* 排序 */
+  $("#sortSel").addEventListener("change", e => {
+    state.sort = e.target.value;
+    render();
+  });
+
+  /* 卡片：星标收藏 / 打开详情 */
+  $("#grid").addEventListener("click", e => {
+    const fav = e.target.closest("[data-fav]");
+    if (fav){ e.stopPropagation(); toggleFav(fav.dataset.fav); return; }
+    const card = e.target.closest(".card");
+    if (card && card.dataset.key) openDrawer(card.dataset.key);
+  });
+
+  /* 详情抽屉 */
+  $("#drawerClose").addEventListener("click", closeDrawer);
+  $("#drawerMask").addEventListener("click", closeDrawer);
+  $("#drawerBody").addEventListener("click", e => {
+    const li = e.target.closest("[data-jump]");
+    if (li) openDrawer(li.dataset.jump);
+  });
+
+  /* 回到顶部 */
+  const backTop = $("#backTop");
+  window.addEventListener("scroll", () => {
+    backTop.classList.toggle("show", window.scrollY > 480);
+  }, { passive:true });
+  backTop.addEventListener("click", () => window.scrollTo({ top:0, behavior:"smooth" }));
 }
 
 /* =========================================================
    启动
    ========================================================= */
 drawQR();
+loadFavs();
 renderStats();
 render();
 bind();
