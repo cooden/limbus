@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>边狱公司 · LIMBUS DATA</title>
+<meta name="description" content="边狱公司（Limbus Company）罪人、人格与 E.G.O 数据查询站">
+<meta name="theme-color" content="#08080a">
+<style>
+  :root{
+    --bg:#08080a;
+    --bg-2:#0c0c11;
+    --panel:#111118;
+    --panel-2:#16161f;
+    --line:#25253a;
+    --line-soft:#1c1c2b;
+    --gold:#c8a45c;
+    --gold-lo:#8c7440;
+    --red:#a8332f;
+    --text:#e8e5dd;
+    --dim:#8b8794;
+    --dim-2:#5f5c6b;
+    --font:"Noto Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+    --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:var(--font);
+    background:var(--bg);
+    color:var(--text);
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+    overflow-x:hidden;
+  }
+  body::before{
+    content:"";
+    position:fixed;inset:0;z-index:-2;
+    background:
+      radial-gradient(900px 500px at 15% -10%, rgba(200,164,92,.10), transparent 60%),
+      radial-gradient(800px 600px at 90% 0%, rgba(168,51,47,.10), transparent 55%),
+      linear-gradient(180deg,#0a0a0e 0%,#08080a 40%,#08080a 100%);
+  }
+  body::after{
+    content:"";
+    position:fixed;inset:0;z-index:-1;pointer-events:none;
+    background-image:linear-gradient(rgba(255,255,255,.022) 1px,transparent 1px),
+                     linear-gradient(90deg,rgba(255,255,255,.022) 1px,transparent 1px);
+    background-size:64px 64px;
+    mask-image:radial-gradient(circle at 50% 0%,#000 0%,transparent 75%);
+    -webkit-mask-image:radial-gradient(circle at 50% 0%,#000 0%,transparent 75%);
+  }
+  a{color:inherit;text-decoration:none}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  input{font-family:inherit}
+  ::selection{background:rgba(200,164,92,.28)}
+
+  /* ---------- 顶栏 ---------- */
+  .topbar{
+    position:sticky;top:0;z-index:60;
+    display:flex;align-items:center;gap:28px;
+    height:64px;padding:0 32px;
+    border-bottom:1px solid var(--line-soft);
+    background:rgba(8,8,10,.82);
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+  }
+  .brand{display:flex;align-items:center;gap:10px;flex-shrink:0}
+  .brand-mark{
+    width:26px;height:26px;border:1px solid var(--gold);
+    display:grid;place-items:center;transform:rotate(45deg);
+  }
+  .brand-mark i{width:8px;height:8px;background:var(--gold);display:block}
+  .brand-txt{display:flex;flex-direction:column;line-height:1.15}
+  .brand-txt b{font-size:14px;letter-spacing:.22em;font-weight:700}
+  .brand-txt span{font-size:9px;letter-spacing:.30em;color:var(--dim-2);font-family:var(--mono)}
+  .nav{display:flex;gap:6px;flex:1}
+  .nav button{
+    padding:7px 14px;font-size:13px;color:var(--dim);
+    letter-spacing:.08em;border:1px solid transparent;transition:.18s;
+  }
+  .nav button:hover{color:var(--text);background:rgba(255,255,255,.04)}
+  .nav button.active{color:var(--gold);border-color:rgba(200,164,92,.35);background:rgba(200,164,92,.07)}
+  .top-right{display:flex;align-items:center;gap:10px;flex-shrink:0}
+  .btn-login{
+    display:flex;align-items:center;gap:8px;
+    padding:8px 16px;font-size:13px;letter-spacing:.06em;
+    border:1px solid rgba(200,164,92,.45);color:var(--gold);
+    background:rgba(200,164,92,.06);transition:.18s;
+  }
+  .btn-login:hover{background:rgba(200,164,92,.16);box-shadow:0 0 18px rgba(200,164,92,.18)}
+  .btn-login svg{width:14px;height:14px}
+  .user-chip{
+    display:none;align-items:center;gap:9px;padding:5px 12px 5px 5px;
+    border:1px solid var(--line);background:var(--panel);
+  }
+  .user-chip.show{display:flex}
+  .avatar{
+    width:26px;height:26px;display:grid;place-items:center;
+    font-size:12px;font-weight:700;color:#0a0a0e;
+    background:linear-gradient(135deg,var(--gold),#8c7440);
+  }
+  .user-chip em{font-style:normal;font-size:13px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .btn-logout{font-size:11px;color:var(--dim-2);border-left:1px solid var(--line);padding-left:9px;margin-left:2px}
+  .btn-logout:hover{color:var(--red)}
+
+  /* ---------- 主体 ---------- */
+  main{max-width:1220px;margin:0 auto;padding:0 32px 96px}
+
+  .hero{padding:72px 0 40px;border-bottom:1px solid var(--line-soft)}
+  .hero-kicker{
+    font-family:var(--mono);font-size:10px;letter-spacing:.42em;color:var(--gold-lo);
+    margin-bottom:18px;text-transform:uppercase;
+  }
+  .hero h1{
+    font-size:clamp(34px,5.6vw,58px);line-height:1.06;font-weight:800;letter-spacing:.04em;
+    background:linear-gradient(120deg,#fff 8%,#e8e5dd 38%,var(--gold) 78%,#8c7440 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .hero h1 small{
+    display:block;margin-top:14px;font-size:13px;font-weight:400;letter-spacing:.36em;
+    color:var(--dim-2);-webkit-text-fill-color:var(--dim-2);
+  }
+  .hero p.lead{margin-top:22px;max-width:640px;color:var(--dim);font-size:14.5px}
+  .stats{display:flex;flex-wrap:wrap;gap:0;margin-top:36px;border-top:1px solid var(--line-soft)}
+  .stat{flex:1 1 130px;padding:18px 20px 4px 0}
+  .stat b{display:block;font-size:26px;font-weight:700;color:var(--gold);font-family:var(--mono);letter-spacing:.02em}
+  .stat span{font-size:11px;letter-spacing:.24em;color:var(--dim-2)}
+
+  /* ---------- 工具栏 ---------- */
+  .toolbar{
+    display:flex;flex-wrap:wrap;align-items:center;gap:12px;
+    padding:26px 0 18px;
+  }
+  .search{
+    position:relative;flex:1 1 260px;max-width:360px;
+  }
+  .search input{
+    width:100%;padding:10px 12px 10px 34px;font-size:13px;
+    background:var(--panel);border:1px solid var(--line);color:var(--text);
+    outline:none;transition:.18s;
+  }
+  .search input::placeholder{color:var(--dim-2)}
+  .search input:focus{border-color:rgba(200,164,92,.5);box-shadow:0 0 0 3px rgba(200,164,92,.08)}
+  .search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:14px;height:14px;stroke:var(--dim-2)}
+  .chips{display:flex;flex-wrap:wrap;gap:7px}
+  .chip{
+    padding:5px 12px;font-size:12px;letter-spacing:.05em;
+    border:1px solid var(--line);color:var(--dim);background:transparent;transition:.16s;
+  }
+  .chip:hover{color:var(--text);border-color:var(--dim-2)}
+  .chip.on{color:#0a0a0e;background:var(--gold);border-color:var(--gold);font-weight:600}
+  .count{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--dim-2);letter-spacing:.12em}
+
+  /* ---------- 卡片 ---------- */
+  .grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(252px,1fr))}
+  .card{
+    position:relative;padding:18px 18px 16px 20px;
+    background:linear-gradient(160deg,var(--panel-2),var(--panel) 60%);
+    border:1px solid var(--line-soft);
+    overflow:hidden;transition:transform .2s,border-color .2s,box-shadow .2s;
+  }
+  .card::before{
+    content:"";position:absolute;left:0;top:0;bottom:0;width:2px;
+    background:var(--accent,#444);opacity:.85;
+  }
+  .card:hover{transform:translateY(-3px);border-color:rgba(200,164,92,.34);box-shadow:0 12px 32px -14px rgba(0,0,0,.9)}
+  .card::after{
+    content:"";position:absolute;right:-30px;top:-30px;width:90px;height:90px;
+    background:radial-gradient(circle,var(--accent,#444) 0%,transparent 70%);
+    opacity:.10;transition:.25s;
+  }
+  .card:hover::after{opacity:.20}
+  .card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:6px}
+  .card-name{font-size:15px;font-weight:700;letter-spacing:.02em;line-height:1.35}
+  .rar{
+    flex-shrink:0;font-family:var(--mono);font-size:10px;letter-spacing:.06em;
+    padding:2px 6px;border:1px solid currentColor;line-height:1.4;
+  }
+  .rar.r3{color:#e0b463}
+  .rar.r2{color:#b06fc4}
+  .rar.r1{color:#6f8fa8}
+  .card-sub{font-size:11px;color:var(--dim-2);letter-spacing:.12em;font-family:var(--mono)}
+  .card-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:13px}
+  .tag{
+    font-size:11px;padding:2px 8px;color:var(--dim);
+    border:1px solid var(--line);background:rgba(255,255,255,.02);
+  }
+  .tag.sin{color:var(--accent,#aaa);border-color:color-mix(in srgb,var(--accent,#aaa) 40%,transparent)}
+  .card-desc{margin-top:13px;font-size:12.5px;color:var(--dim);line-height:1.6;
+    display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+
+  .empty{
+    grid-column:1/-1;padding:64px 0;text-align:center;color:var(--dim-2);
+    font-size:13px;letter-spacing:.16em;border:1px dashed var(--line);
+  }
+
+  /* ---------- 关于 ---------- */
+  .about{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+  .about-box{padding:22px;border:1px solid var(--line-soft);background:var(--panel)}
+  .about-box h3{font-size:13px;letter-spacing:.20em;color:var(--gold);margin-bottom:12px;font-weight:600}
+  .about-box p{font-size:13px;color:var(--dim);margin-bottom:9px}
+  .about-box code{
+    font-family:var(--mono);font-size:11.5px;color:#cfc7b4;
+    background:rgba(255,255,255,.05);padding:1px 5px;
+  }
+  .about-box ul{list-style:none;font-size:13px;color:var(--dim)}
+  .about-box li{padding:5px 0;border-bottom:1px dashed var(--line-soft);display:flex;justify-content:space-between;gap:12px}
+  .about-box li:last-child{border:none}
+  .about-box li b{color:var(--text);font-weight:500}
+
+  /* ---------- 页脚 ---------- */
+  footer{
+    border-top:1px solid var(--line-soft);padding:28px 32px;text-align:center;
+    font-size:11.5px;color:var(--dim-2);letter-spacing:.1em;line-height:2;
+  }
+  footer b{color:var(--dim);font-weight:500}
+
+  /* ---------- 登录弹窗 ---------- */
+  .modal{
+    position:fixed;inset:0;z-index:200;display:none;
+    align-items:center;justify-content:center;padding:20px;
+    background:rgba(4,4,6,.78);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  }
+  .modal.open{display:flex;animation:fade .22s ease}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  .modal-card{
+    position:relative;width:100%;max-width:392px;padding:30px 28px 24px;
+    background:linear-gradient(170deg,#15151e,#0e0e14);
+    border:1px solid var(--line);
+    box-shadow:0 40px 90px -30px #000;
+    animation:rise .26s cubic-bezier(.2,.9,.3,1);
+  }
+  @keyframes rise{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+  .modal-card::before{
+    content:"";position:absolute;left:0;right:0;top:0;height:1px;
+    background:linear-gradient(90deg,transparent,var(--gold),transparent);
+  }
+  .modal-close{
+    position:absolute;right:12px;top:10px;width:26px;height:26px;
+    color:var(--dim-2);font-size:20px;line-height:1;display:grid;place-items:center;
+  }
+  .modal-close:hover{color:var(--text)}
+  .modal-head{text-align:center;margin-bottom:22px}
+  .modal-head h2{font-size:17px;letter-spacing:.18em;font-weight:700}
+  .modal-head p{font-size:11px;letter-spacing:.26em;color:var(--dim-2);margin-top:6px;font-family:var(--mono)}
+  .qr-wrap{
+    position:relative;width:196px;height:196px;margin:0 auto 18px;
+    padding:10px;background:#fff;
+  }
+  .qr-wrap canvas{display:block;width:176px;height:176px;image-rendering:pixelated}
+  .qr-badge{
+    position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+    width:38px;height:38px;display:grid;place-items:center;
+    background:#0cba53;border-radius:6px;box-shadow:0 0 0 4px #fff;
+  }
+  .qr-badge svg{width:22px;height:22px;fill:#fff}
+  .qr-mask{
+    position:absolute;inset:0;display:grid;place-items:center;text-align:center;
+    background:rgba(255,255,255,.94);font-size:12px;color:#333;padding:24px;line-height:1.7;
+  }
+  .qr-mask b{color:#111}
+  .scan-line{
+    position:absolute;left:10px;right:10px;height:2px;top:12px;
+    background:linear-gradient(90deg,transparent,#0cba53,transparent);
+    animation:scan 2.4s linear infinite;
+  }
+  @keyframes scan{0%{top:12px;opacity:.2}50%{opacity:1}100%{top:182px;opacity:.2}}
+  .login-hint{text-align:center;font-size:12.5px;color:var(--dim);margin-bottom:6px}
+  .login-hint b{color:var(--gold);font-weight:600}
+  .login-sub{text-align:center;font-size:11px;color:var(--dim-2);line-height:1.7;margin-bottom:16px}
+  .divider{display:flex;align-items:center;gap:12px;color:var(--dim-2);font-size:11px;margin:18px 0}
+  .divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
+  .btn-block{
+    display:block;width:100%;padding:11px;font-size:13px;letter-spacing:.1em;
+    border:1px solid var(--line);color:var(--text);background:rgba(255,255,255,.03);transition:.18s;
+  }
+  .btn-block:hover{border-color:rgba(200,164,92,.5);background:rgba(200,164,92,.10)}
+  .btn-block.primary{background:rgba(12,186,83,.14);border-color:rgba(12,186,83,.5);color:#7ee6a8}
+  .btn-block.primary:hover{background:rgba(12,186,83,.24)}
+  .fineprint{margin-top:16px;font-size:10.5px;color:var(--dim-2);line-height:1.7;text-align:center}
+  .fineprint code{font-family:var(--mono);color:#9d998a}
+
+  /* ---------- 提示条 ---------- */
+  .toast{
+    position:fixed;left:50%;bottom:34px;transform:translate(-50%,20px);
+    z-index:300;padding:11px 20px;font-size:13px;
+    background:#15151e;border:1px solid rgba(200,164,92,.45);color:var(--text);
+    box-shadow:0 20px 50px -20px #000;opacity:0;pointer-events:none;transition:.28s;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  @media (max-width:720px){
+    .topbar{padding:0 16px;gap:12px}
+    .brand-txt span{display:none}
+    .nav{gap:0;overflow-x:auto;scrollbar-width:none}
+    .nav::-webkit-scrollbar{display:none}
+    .nav button{padding:6px 10px;font-size:12px;white-space:nowrap}
+    main{padding:0 16px 72px}
+    .hero{padding:44px 0 30px}
+    .stats .stat{flex:1 1 45%}
+    .count{display:none}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark"><i></i></div>
+    <div class="brand-txt"><b>边狱公司</b><span>LIMBUS DATA</span></div>
+  </div>
+  <nav class="nav" id="nav">
+    <button data-tab="sinners" class="active">罪人</button>
+    <button data-tab="identities">人格</button>
+    <button data-tab="egos">E.G.O</button>
+    <button data-tab="about">关于</button>
+  </nav>
+  <div class="top-right">
+    <button class="btn-login" id="loginBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg>
+      登录
+    </button>
+    <div class="user-chip" id="userChip">
+      <div class="avatar" id="userAvatar">友</div>
+      <em id="userName">游客</em>
+      <button class="btn-logout" id="logoutBtn">退出</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="hero-kicker">Project Moon / Limbus Company</div>
+    <h1>边狱公司 数据库<small>LIMBUS COMPANY — DATA ARCHIVE</small></h1>
+    <p class="lead">收录罪人档案、人格卡面与 E.G.O 信息，支持关键词检索与稀有度筛选。登录后可保存个人偏好（本地存储）。</p>
+    <div class="stats" id="stats"></div>
+  </section>
+
+  <div class="toolbar" id="toolbar">
+    <label class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.2-4.2"/></svg>
+      <input id="searchInput" type="search" placeholder="搜索罪人 / 人格 / E.G.O">
+    </label>
+    <div class="chips" id="chips"></div>
+    <div class="count" id="count"></div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+  <div id="aboutPane" style="display:none"></div>
+</main>
+
+<footer>
+  <b>边狱公司 · LIMBUS DATA</b><br>
+  非官方粉丝数据站，游戏素材与名称版权归 Project Moon 所有 · 数据为社区整理，可在源文件 DATA 中校正
+</footer>
+
+<!-- 登录弹窗 -->
+<div class="modal" id="loginModal">
+  <div class="modal-card">
+    <button class="modal-close" id="modalClose" aria-label="关闭">×</button>
+    <div class="modal-head">
+      <h2>微信登录</h2>
+      <p>WECHAT SIGN IN</p>
+    </div>
+
+    <div class="qr-wrap" id="qrWrap">
+      <canvas id="qrCanvas" width="176" height="176"></canvas>
+      <div class="qr-badge" id="qrBadge">
+        <svg viewBox="0 0 24 24"><path d="M8.7 3C4.9 3 1.8 5.6 1.8 8.8c0 1.8 1 3.4 2.6 4.5l-.7 2 2.3-1.2c.8.2 1.7.4 2.7.4h.6a5 5 0 0 1-.2-1.4c0-3 2.9-5.4 6.5-5.4h.6C15.6 5 12.5 3 8.7 3zm-2.3 3a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8zm4.7 0a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8z"/><path d="M22.2 13.1c0-2.7-2.6-4.9-5.9-4.9s-5.9 2.2-5.9 4.9 2.6 4.9 5.9 4.9c.7 0 1.3-.1 1.9-.3l1.9 1-.5-1.7c1.6-.9 2.6-2.3 2.6-3.9zm-7.8-1.5a.8.8 0 1 1 0 1.6.8.8 0 0 1 0-1.6zm3.9 0a.8.8 0 1 1 0 1.6.8.8 0 0 1 0-1.6z"/></svg>
+      </div>
+      <div class="scan-line" id="scanLine"></div>
+      <div class="qr-mask" id="qrMask" style="display:none"></div>
+    </div>
+
+    <p class="login-hint">请使用 <b>微信</b> 扫一扫登录</p>
+    <p class="login-sub" id="loginSub">首次登录将自动创建本地账号档案</p>
+
+    <button class="btn-block primary" id="scanBtn">模拟扫码成功（演示）</button>
+    <div class="divider">或</div>
+    <button class="btn-block" id="guestBtn">以游客身份进入</button>
+
+    <p class="fineprint">
+      真实微信登录需在 <code>CONFIG.wechat</code> 中填写开放平台 AppID 与后端换取接口。
+    </p>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   配置区（只需改这里）
+   ========================================================= */
+const CONFIG = {
+  // 百度统计站点 ID：形如 "a1b2c3d4e5f6..."（在 tongji.baidu.com 代码管理里可看到 hm.js?id=****）
+  baiduId: "REPLACE_WITH_YOUR_BAIDU_HM_ID",
+
+  wechat: {
+    // 微信开放平台 -> 网站应用 -> AppID
+    appId: "",
+    // 授权回调地址，需与开放平台配置的授权回调域一致，例如 https://cooden.github.io/limbus/
+    redirectUri: "",
+    // 云端换取 openid/userinfo 的接口（静态托管无法安全保存 AppSecret，必须由服务端处理）
+    tokenEndpoint: ""
+  }
+};
+
+/* =========================================================
+   数据区（社区整理，可自行校正/扩充）
+   ========================================================= */
+const SINS = {
+  "暴怒": "#d34b3a", "色欲": "#e08a3c", "怠惰": "#d6c04a",
+  "暴食": "#6aa34a", "忧郁": "#4a86c9", "傲慢": "#7a6ad4", "嫉妒": "#a45bb0"
+};
+
+const DATA = {
+  sinners: [
+    { name:"李箱",   en:"Yi Sang",      sin:"忧郁", role:"输出",   weapon:"双刀",     desc:"前羽翼研究员，擅长以诗化的沉默表达判断。人格涵盖 W 公司、裴廓德号等系列。" },
+    { name:"浮士德", en:"Faust",        sin:"傲慢", role:"辅助/输出", weapon:"机关剑", desc:"知识与判断的化身，脑叶公司 E.G.O 与协会系列人格均具代表性。" },
+    { name:"唐吉诃德", en:"Don Quixote", sin:"傲慢", role:"输出",   weapon:"长枪",     desc:"以骑士道自居的理想主义者，高机动、高爆发的突击型罪人。" },
+    { name:"良秀",   en:"Ryōshū",       sin:"暴怒", role:"输出",   weapon:"太刀",     desc:"以「艺术」为名的杀戮者，黑云会与 W 公司系列人格常见于高难编队。" },
+    { name:"默尔索", en:"Meursault",    sin:"怠惰", role:"坦克",   weapon:"拳套",     desc:"冷静克制的执行者，协会系列人格提供稳定的减伤与控场。" },
+    { name:"鸿璐",   en:"Hong Lu",      sin:"暴食", role:"输出",   weapon:"长枪",     desc:"出身富裕的纨绔子弟，黑云会系列人格拥有优秀的群体输出。" },
+    { name:"希斯克利夫", en:"Heathcliff", sin:"嫉妒", role:"输出", weapon:"铁棒",     desc:"情绪化的斗士，R 公司兔群与裴廓德号系列人格爆发力极高。" },
+    { name:"以实玛利", en:"Ishmael",    sin:"忧郁", role:"输出/防御", weapon:"船锚", desc:"裴廓德号船长，兼具压制与持续输出能力。" },
+    { name:"罗佳",   en:"Rodion",       sin:"色欲", role:"输出/辅助", weapon:"斧",     desc:"爱好赌博与挥霍，霜刃类 E.G.O 提供强力范围伤害。" },
+    { name:"辛克莱", en:"Sinclair",     sin:"暴食", role:"输出",   weapon:"长弓",     desc:"内向而敏感的少年，执握之人系列人格是典型的高风险高回报配置。" },
+    { name:"奥提斯", en:"Outis",        sin:"傲慢", role:"战术",   weapon:"长枪",     desc:"老练的军略家，协会系列人格偏重序盘节奏与资源调度。" },
+    { name:"格里高尔", en:"Gregor",     sin:"嫉妒", role:"输出/辅助", weapon:"臂刃", desc:"改造士兵，黑云会与六协会系列人格在各类关卡中通用性强。" }
+  ],
+  identities: [
+    { name:"W公司 3级清扫员", sinner:"李箱",     rarity:3, sin:"忧郁", role:"输出",     dmg:"斩击" },
+    { name:"裴廓德号 大副",   sinner:"李箱",     rarity:3, sin:"忧郁", role:"输出",     dmg:"穿刺" },
+    { name:"十协会 6科",      sinner:"李箱",     rarity:2, sin:"傲慢", role:"辅助",     dmg:"钝击" },
+    { name:"脑叶公司 E.G.O::悔恨", sinner:"浮士德", rarity:3, sin:"傲慢", role:"输出",  dmg:"钝击" },
+    { name:"W公司 3级清扫员", sinner:"浮士德",   rarity:3, sin:"暴怒", role:"输出",     dmg:"斩击" },
+    { name:"七协会 6科",      sinner:"浮士德",   rarity:2, sin:"怠惰", role:"战术",     dmg:"穿刺" },
+    { name:"Cinq协会 5科部长", sinner:"唐吉诃德", rarity:3, sin:"色欲", role:"输出",    dmg:"穿刺" },
+    { name:"W公司 3级清扫员", sinner:"唐吉诃德", rarity:3, sin:"傲慢", role:"输出",     dmg:"斩击" },
+    { name:"剑契组 杀手",     sinner:"唐吉诃德", rarity:2, sin:"暴食", role:"输出",     dmg:"斩击" },
+    { name:"W公司 3级清扫员", sinner:"良秀",     rarity:3, sin:"暴怒", role:"输出",     dmg:"斩击" },
+    { name:"黑云会 若众",     sinner:"良秀",     rarity:2, sin:"嫉妒", role:"输出",     dmg:"斩击" },
+    { name:"七协会 6科",      sinner:"良秀",     rarity:2, sin:"傲慢", role:"战术",     dmg:"穿刺" },
+    { name:"六协会 4科部长",  sinner:"默尔索",   rarity:3, sin:"暴怒", role:"坦克",     dmg:"钝击" },
+    { name:"W公司 3级清扫员", sinner:"默尔索",   rarity:3, sin:"怠惰", role:"输出",     dmg:"斩击" },
+    { name:"十协会 6科",      sinner:"默尔索",   rarity:2, sin:"忧郁", role:"辅助",     dmg:"钝击" },
+    { name:"黑云会 会长",     sinner:"鸿璐",     rarity:3, sin:"暴食", role:"输出",     dmg:"斩击" },
+    { name:"六协会 4科部长",  sinner:"鸿璐",     rarity:3, sin:"暴怒", role:"输出",     dmg:"钝击" },
+    { name:"十协会 6科",      sinner:"鸿璐",     rarity:2, sin:"傲慢", role:"辅助",     dmg:"钝击" },
+    { name:"R公司 第四集团兔", sinner:"希斯克利夫", rarity:3, sin:"嫉妒", role:"输出",  dmg:"钝击" },
+    { name:"裴廓德号 鱼叉手", sinner:"希斯克利夫", rarity:3, sin:"忧郁", role:"输出",  dmg:"穿刺" },
+    { name:"六协会 4科",      sinner:"希斯克利夫", rarity:2, sin:"暴怒", role:"输出",  dmg:"钝击" },
+    { name:"R公司 第四集团驯鹿", sinner:"以实玛利", rarity:3, sin:"色欲", role:"输出", dmg:"穿刺" },
+    { name:"裴廓德号 船长",   sinner:"以实玛利", rarity:3, sin:"忧郁", role:"输出",     dmg:"穿刺" },
+    { name:"七协会 6科",      sinner:"以实玛利", rarity:2, sin:"傲慢", role:"战术",     dmg:"穿刺" },
+    { name:"黑云会 若众",     sinner:"罗佳",     rarity:2, sin:"嫉妒", role:"输出",     dmg:"斩击" },
+    { name:"六协会 4科",      sinner:"罗佳",     rarity:2, sin:"暴怒", role:"输出",     dmg:"钝击" },
+    { name:"W公司 3级清扫员", sinner:"罗佳",     rarity:3, sin:"色欲", role:"输出",     dmg:"斩击" },
+    { name:"执握之人",        sinner:"辛克莱",   rarity:3, sin:"暴食", role:"输出",     dmg:"穿刺" },
+    { name:"剑契组 杀手",     sinner:"辛克莱",   rarity:2, sin:"暴食", role:"输出",     dmg:"斩击" },
+    { name:"十协会 6科",      sinner:"辛克莱",   rarity:2, sin:"忧郁", role:"辅助",     dmg:"钝击" },
+    { name:"七协会 6科部长",  sinner:"奥提斯",   rarity:3, sin:"傲慢", role:"战术",     dmg:"穿刺" },
+    { name:"剑契组 杀手",     sinner:"奥提斯",   rarity:2, sin:"暴食", role:"输出",     dmg:"斩击" },
+    { name:"黑云会 若众",     sinner:"奥提斯",   rarity:2, sin:"嫉妒", role:"输出",     dmg:"斩击" },
+    { name:"黑云会 若众",     sinner:"格里高尔", rarity:2, sin:"嫉妒", role:"输出",     dmg:"斩击" },
+    { name:"六协会 4科",      sinner:"格里高尔", rarity:2, sin:"暴怒", role:"输出",     dmg:"钝击" },
+    { name:"十协会 6科",      sinner:"格里高尔", rarity:2, sin:"暴食", role:"辅助",     dmg:"钝击" }
+  ],
+  egos: [
+    { name:"第四根火柴",   sinner:"李箱",     rank:"ZAYIN", sin:"暴怒", cost:20, desc:"点燃自身的 E.G.O，将思念化为持续燃烧的伤害。" },
+    { name:"蜈蚣",         sinner:"浮士德",   rank:"ZAYIN", sin:"暴食", cost:20, desc:"以知识与侵蚀为代价，束缚并削弱敌方。" },
+    { name:"桑丘之血",     sinner:"唐吉诃德", rank:"ZAYIN", sin:"色欲", cost:20, desc:"骑士道的践行，强化自身并获得高额单点输出。" },
+    { name:"赤瞳",         sinner:"良秀",     rank:"ZAYIN", sin:"暴怒", cost:20, desc:"凝视即斩击，对场上目标施加撕裂效果。" },
+    { name:"悔恨",         sinner:"默尔索",   rank:"ZAYIN", sin:"忧郁", cost:20, desc:"以沉默的负重换取防御与反击能力。" },
+    { name:"腐蚀泡影",     sinner:"鸿璐",     rank:"ZAYIN", sin:"暴食", cost:20, desc:"将腐蚀扩散至敌方队列，形成持续削弱。" },
+    { name:"尸袋",         sinner:"希斯克利夫", rank:"ZAYIN", sin:"嫉妒", cost:20, desc:"将积压的怨恨塞进袋中，转化为爆发性钝击。" },
+    { name:"缠钩",         sinner:"以实玛利", rank:"ZAYIN", sin:"忧郁", cost:20, desc:"以船锚缠住目标，限制行动并追加穿刺。" },
+    { name:"霜刃",         sinner:"罗佳",     rank:"ZAYIN", sin:"色欲", cost:20, desc:"凝结的寒霜覆盖全场，范围色欲伤害。" },
+    { name:"知识之枝",     sinner:"辛克莱",   rank:"ZAYIN", sin:"傲慢", cost:20, desc:"折断知识之枝，赋予自身强化与代价。" },
+    { name:"黑幕",         sinner:"奥提斯",   rank:"ZAYIN", sin:"傲慢", cost:20, desc:"以战术统御战场，重整队伍节奏。" },
+    { name:"某一天突然",   sinner:"格里高尔", rank:"ZAYIN", sin:"嫉妒", cost:20, desc:"虫臂的突变，转化为通用性极高的近身爆发。" }
+  ]
+};
+
+/* =========================================================
+   状态与工具
+   ========================================================= */
+const RAR = {3:"000",2:"00",1:"0"};
+let state = { tab:"sinners", q:"", chip:"全部" };
+const $ = (s, el=document) => el.querySelector(s);
+const $$ = (s, el=document) => [...el.querySelectorAll(s)];
+const sinColor = s => SINS[s] || "#555";
+
+function toast(msg){
+  const t = $("#toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+/* ---------- 百度统计 ---------- */
+(function initBaidu(){
+  const id = (CONFIG.baiduId || "").trim();
+  if (!id || id.indexOf("REPLACE") === 0) {
+    console.info("[百度统计] 未填写站点 ID，已跳过注入。请在 CONFIG.baiduId 处填写 hm.js?id= 后的值。");
+    return;
+  }
+  var _hmt = window._hmt || (window._hmt = []);
+  var hm = document.createElement("script");
+  hm.src = "https://hm.baidu.com/hm.js?" + id;
+  var s = document.getElementsByTagName("script")[0];
+  s.parentNode.insertBefore(hm, s);
+})();
+
+/* =========================================================
+   统计条
+   ========================================================= */
+function renderStats(){
+  const items = [
+    [DATA.sinners.length, "罪人 SINNERS"],
+    [DATA.identities.length, "人格 IDENTITIES"],
+    [DATA.egos.length, "E.G.O"],
+    [Object.keys(SINS).length, "罪孽属性 SINS"]
+  ];
+  $("#stats").innerHTML = items.map(([n,label]) =>
+    `<div class="stat"><b>${String(n).padStart(2,"0")}</b><span>${label}</span></div>`
+  ).join("");
+}
+
+/* =========================================================
+   筛选与渲染
+   ========================================================= */
+function chipSet(){
+  if (state.tab === "identities") return ["全部","000","00","0",...Object.keys(SINS)];
+  if (state.tab === "egos")       return ["全部",...new Set(DATA.egos.map(e => e.rank)),...Object.keys(SINS)];
+  return ["全部",...Object.keys(SINS)];
+}
+
+function renderChips(){
+  const set = chipSet();
+  if (!set.includes(state.chip)) state.chip = "全部";
+  $("#chips").innerHTML = set.map(c =>
+    `<button class="chip${c === state.chip ? " on" : ""}" data-chip="${c}">${c}</button>`
+  ).join("");
+}
+
+function matchQ(text){
+  return !state.q || text.toLowerCase().includes(state.q.toLowerCase());
+}
+
+function cardHTML({ title, sub, rarity, sin, tags, desc }){
+  return `<article class="card" style="--accent:${sinColor(sin)}">
+    <div class="card-top">
+      <div class="card-name">${title}</div>
+      ${rarity ? `<div class="rar r${rarity}">${RAR[rarity]}</div>` : ""}
+    </div>
+    <div class="card-sub">${sub}</div>
+    <div class="card-meta">
+      ${sin ? `<span class="tag sin">${sin}</span>` : ""}
+      ${(tags||[]).map(t => `<span class="tag">${t}</span>`).join("")}
+    </div>
+    ${desc ? `<p class="card-desc">${desc}</p>` : ""}
+  </article>`;
+}
+
+function render(){
+  renderChips();
+  const grid = $("#grid");
+  let list = [];
+
+  if (state.tab === "sinners"){
+    list = DATA.sinners.filter(d =>
+      (state.chip === "全部" || d.sin === state.chip) &&
+      matchQ(d.name + d.en + d.role + d.desc)
+    ).map(d => cardHTML({
+      title: `${d.name} <span style="opacity:.45;font-weight:400;font-size:12px">${d.en}</span>`,
+      sub: `SINNER / ${d.role}`,
+      sin: d.sin, tags: [d.weapon, d.role], desc: d.desc
+    }));
+
+  } else if (state.tab === "identities"){
+    list = DATA.identities.filter(d =>
+      (state.chip === "全部" || RAR[d.rarity] === state.chip || d.sin === state.chip) &&
+      matchQ(d.name + d.sinner + d.role + d.dmg)
+    ).map(d => cardHTML({
+      title: d.name, sub: `IDENTITY / ${d.sinner}`, rarity: d.rarity,
+      sin: d.sin, tags: [d.role, d.dmg]
+    }));
+
+  } else if (state.tab === "egos"){
+    list = DATA.egos.filter(d =>
+      (state.chip === "全部" || d.rank === state.chip || d.sin === state.chip) &&
+      matchQ(d.name + d.sinner + d.rank + d.desc)
+    ).map(d => cardHTML({
+      title: d.name, sub: `E.G.O / ${d.rank} / ${d.sinner}`,
+      sin: d.sin, tags: [`消耗 ${d.cost}`], desc: d.desc
+    }));
+  }
+
+  grid.innerHTML = list.length ? list.join("") :
+    `<div class="empty">没有匹配的结果 · NO DATA</div>`;
+  $("#count").textContent = `共 ${list.length} 条 / TOTAL ${list.length}`;
+}
+
+/* =========================================================
+   关于页
+   ========================================================= */
+const ABOUT = `
+  <div class="about">
+    <div class="about-box">
+      <h3>作品信息</h3>
+      <ul>
+        <li><span>名称</span><b>边狱公司 Limbus Company</b></li>
+        <li><span>开发</span><b>Project Moon</b></li>
+        <li><span>类型</span><b>回合制 RPG / 罪孽与成长</b></li>
+        <li><span>平台</span><b>Steam · iOS · Android</b></li>
+      </ul>
+    </div>
+    <div class="about-box">
+      <h3>站内功能</h3>
+      <p>罪人档案、人格卡面、E.G.O 图鉴，支持关键词搜索与稀有度／罪孽属性筛选。</p>
+      <p>登录状态保存在浏览器本地（<code>localStorage</code>），不上传任何个人信息。</p>
+    </div>
+    <div class="about-box">
+      <h3>接入说明</h3>
+      <p>微信登录：在源文件 <code>CONFIG.wechat</code> 填入开放平台 <code>appId</code>、<code>redirectUri</code> 与后端换取接口。</p>
+      <p>流量统计：在 <code>CONFIG.baiduId</code> 填入百度统计站点 ID，页面加载时自动注入 <code>hm.js</code>。</p>
+      <p>数据维护：直接编辑源文件中的 <code>DATA</code> 对象即可增删条目。</p>
+    </div>
+  </div>`;
+
+/* =========================================================
+   登录 / 会话
+   ========================================================= */
+const SESSION_KEY = "limbus.session";
+
+function getSession(){
+  try { return JSON.parse(localStorage.getItem(SESSION_KEY) || "null"); }
+  catch(e){ return null; }
+}
+function setSession(s){
+  if (s) localStorage.setItem(SESSION_KEY, JSON.stringify(s));
+  else localStorage.removeItem(SESSION_KEY);
+  paintUser();
+}
+function paintUser(){
+  const s = getSession();
+  const chip = $("#userChip"), btn = $("#loginBtn");
+  if (s){
+    chip.classList.add("show");
+    btn.style.display = "none";
+    $("#userName").textContent = s.nickname || "用户";
+    $("#userAvatar").textContent = (s.nickname || "用").trim().charAt(0);
+    $("#userAvatar").style.background = s.avatar
+      ? `url(${s.avatar}) center/cover`
+      : "linear-gradient(135deg,var(--gold),#8c7440)";
+  } else {
+    chip.classList.remove("show");
+    btn.style.display = "";
+  }
+}
+
+/* 伪二维码绘制（真实登录时不会显示） */
+function drawQR(){
+  const cv = $("#qrCanvas");
+  const ctx = cv.getContext("2d");
+  const N = 25, cell = cv.width / N;
+  ctx.fillStyle = "#fff"; ctx.fillRect(0,0,cv.width,cv.height);
+  ctx.fillStyle = "#111";
+  let seed = 20260815;
+  const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  for (let y=0;y<N;y++){
+    for (let x=0;x<N;x++){
+      const inFinder = (x<7&&y<7) || (x>N-8&&y<7) || (x<7&&y>N-8);
+      if (inFinder) continue;
+      if (rnd() > .52) ctx.fillRect(x*cell, y*cell, cell, cell);
+    }
+  }
+  const finder = (ox,oy) => {
+    ctx.fillStyle="#111"; ctx.fillRect(ox*cell, oy*cell, 7*cell, 7*cell);
+    ctx.fillStyle="#fff"; ctx.fillRect((ox+1)*cell, (oy+1)*cell, 5*cell, 5*cell);
+    ctx.fillStyle="#111"; ctx.fillRect((ox+2)*cell, (oy+2)*cell, 3*cell, 3*cell);
+  };
+  finder(0,0); finder(N-7,0); finder(0,N-7);
+}
+
+function openModal(){
+  $("#loginModal").classList.add("open");
+  document.body.style.overflow = "hidden";
+  refreshModalState();
+}
+function closeModal(){
+  $("#loginModal").classList.remove("open");
+  document.body.style.overflow = "";
+}
+
+function refreshModalState(){
+  const cfg = CONFIG.wechat || {};
+  const configured = !!cfg.appId;
+  $("#scanLine").style.display = configured ? "none" : "block";
+  $("#qrMask").style.display = configured ? "flex" : "none";
+  $("#qrMask").innerHTML = configured
+    ? "<div><b>微信登录已配置</b><br>点击下方按钮跳转微信授权</div>"
+    : "";
+  $("#scanBtn").textContent = configured ? "前往微信授权登录" : "模拟扫码成功（演示）";
+  $("#loginSub").textContent = configured
+    ? "将跳转至微信开放平台完成授权"
+    : "演示模式：未配置 AppID，点击下方按钮体验登录流程";
+  $("#qrMask").classList.remove("hidden");
+}
+
+function goWechatAuth(){
+  const { appId, redirectUri } = CONFIG.wechat;
+  const uri = redirectUri || (location.origin + location.pathname);
+  const url = "https://open.weixin.qq.com/connect/qrconnect"
+    + "?appid=" + encodeURIComponent(appId)
+    + "&redirect_uri=" + encodeURIComponent(uri)
+    + "&response_type=code&scope=snsapi_login&state=limbus"
+    + "#wechat_redirect";
+  location.href = url;
+}
+
+/* 微信回调：?code=xxx -> 交给后端换取用户信息 */
+async function handleWechatCallback(){
+  const params = new URLSearchParams(location.search);
+  const code = params.get("code");
+  const endpoint = CONFIG.wechat.tokenEndpoint;
+  if (!code || !endpoint) return;
+  try {
+    const res = await fetch(endpoint + "?code=" + encodeURIComponent(code));
+    const user = await res.json();
+    setSession({
+      type: "wechat",
+      nickname: user.nickname || "微信用户",
+      avatar: user.headimgurl || user.avatar || "",
+      openid: user.openid || "",
+      at: Date.now()
+    });
+    toast("微信登录成功");
+  } catch (e){
+    toast("微信登录失败，请稍后重试");
+  } finally {
+    history.replaceState({}, "", location.pathname);
+  }
+}
+
+/* =========================================================
+   事件绑定
+   ========================================================= */
+function bind(){
+  $$("#nav button").forEach(b => {
+    b.addEventListener("click", () => {
+      const tab = b.dataset.tab;
+      $$("#nav button").forEach(x => x.classList.toggle("active", x === b));
+      state.tab = tab; state.q = ""; state.chip = "全部";
+      $("#searchInput").value = "";
+      const showAbout = tab === "about";
+      $("#grid").style.display = showAbout ? "none" : "";
+      $("#toolbar").style.display = showAbout ? "none" : "";
+      $("#aboutPane").style.display = showAbout ? "" : "none";
+      if (showAbout) $("#aboutPane").innerHTML = ABOUT;
+      render();
+    });
+  });
+
+  $("#chips").addEventListener("click", e => {
+    const c = e.target.closest(".chip");
+    if (!c) return;
+    state.chip = c.dataset.chip;
+    render();
+  });
+
+  let t;
+  $("#searchInput").addEventListener("input", e => {
+    clearTimeout(t);
+    const v = e.target.value;
+    t = setTimeout(() => { state.q = v.trim(); render(); }, 120);
+  });
+
+  $("#loginBtn").addEventListener("click", openModal);
+  $("#modalClose").addEventListener("click", closeModal);
+  $("#loginModal").addEventListener("click", e => {
+    if (e.target.id === "loginModal") closeModal();
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") closeModal();
+  });
+
+  $("#scanBtn").addEventListener("click", () => {
+    if (CONFIG.wechat.appId) return goWechatAuth();
+    // 演示模式
+    const btn = $("#scanBtn");
+    btn.textContent = "正在验证…";
+    setTimeout(() => {
+      setSession({
+        type: "wechat",
+        nickname: "微信用户_" + Math.random().toString(36).slice(2, 6).toUpperCase(),
+        avatar: "", at: Date.now()
+      });
+      closeModal();
+      toast("登录成功（演示模式）");
+      btn.textContent = "模拟扫码成功（演示）";
+    }, 900);
+  });
+
+  $("#guestBtn").addEventListener("click", () => {
+    setSession({ type: "guest", nickname: "游客", avatar: "", at: Date.now() });
+    closeModal();
+    toast("已以游客身份进入");
+  });
+
+  $("#logoutBtn").addEventListener("click", () => {
+    setSession(null);
+    toast("已退出登录");
+  });
+}
+
+/* =========================================================
+   启动
+   ========================================================= */
+drawQR();
+renderStats();
+render();
+bind();
+paintUser();
+handleWechatCallback();
+</script>
+</body>
+</html>
